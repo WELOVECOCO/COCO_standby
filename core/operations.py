@@ -385,7 +385,10 @@ class WinogradConv:
         # tiles.shape = (C, num_tiles_h * num_tiles_w, 4, 4)
         return tiles
 
+
+
     # --- Main Winograd Convolution Function ---
+    @staticmethod
     def convolve(self, X, W, stride=1, padding=0):
         """
         Winograd convolution (F(2×2, 3×3)).
@@ -611,7 +614,7 @@ class FFTConvolver:
 
         # Step 4: Multiply in frequency domain and sum over channels
         # einsum over: batch b, in_channel c_in, out_channel c_out, H, W
-        fft_output = np.einsum('bchw, chpw->bphw', fft_input, fft_kernels)
+        fft_output = np.einsum('bchw, cphw -> bphw', fft_input, fft_kernels)
 
 
         # Step 5: Inverse FFT to get spatial output

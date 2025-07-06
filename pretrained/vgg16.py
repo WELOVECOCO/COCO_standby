@@ -1,6 +1,6 @@
-from core.nn import Conv2d, MaxPool2d, Linear, Relu ,GAP ,ConvBatchNorm2D , Flatten
+from core.nn import Conv2d, MaxPool2d, Linear ,GAP ,ConvBatchNorm2D , Flatten
 from core.Models import Model
-
+from core.Function import Relu
 
 class Features(Model):
     def __init__(self):

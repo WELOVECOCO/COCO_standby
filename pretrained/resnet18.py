@@ -1,4 +1,5 @@
-from core.nn import Conv2d, MaxPool2d, Linear, Relu, ConvBatchNorm2D, GAP , Flatten
+from core.nn import Conv2d, MaxPool2d, Linear, ConvBatchNorm2D, GAP , Flatten
+from core.Function import Relu
 from core.Models import Model
 import numpy as np
 # class BasicBlock(Model):

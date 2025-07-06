@@ -20,7 +20,6 @@ def binary_cross_entropy(y_true: Tensor, y_pred: Tensor) -> Tensor:
 
     return out
 
-
 def sparse_categorical_cross_entropy(y_true: Tensor, y_pred: Tensor, axis=1) -> Tensor:
     if (y_pred.sum(axis=axis).data.round(3) != 1.0).any():
         y_pred = y_pred.softmax(axis=axis)

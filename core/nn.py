@@ -2,8 +2,7 @@
 from core.new_tensor import Tensor
 import numpy as np
 # from core.config import Config
-
-TEST = False
+from core import Config
 
 class Module:
     def __init__(self):
@@ -353,7 +352,7 @@ class ConvBatchNorm2D(GeneralNorm):
         # print(f"mean shape: {mean.shape}, var shape: {var.shape}")
         self.running_mean = (self.running_mean * self.betanorm) + (mean * (1 - self.betanorm))
         self.running_variance = (self.running_variance * self.betanorm) + (var * (1 - self.betanorm))
-        if TEST==False:
+        if Config.TEST==False:
             
             x_norm = (input - mean) / (var + 1e-5).sqrt()
         
@@ -594,7 +593,7 @@ class Dropout(Layer):
         self.p = p
 
     def __call__(self, x, **kwargs):
-        if TEST:
+        if Config.TEST:
             return x  # No dropout during evaluation
         mask = Tensor(np.random.binomial(1, 1 - self.p, size=x.shape) / (1 - self.p))
         return x * mask

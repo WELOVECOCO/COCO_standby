@@ -1,4 +1,3 @@
-import h5py
 from core.nn import *
 from core.config import Config
 class Model:
@@ -26,17 +25,6 @@ class Model:
             self.layers[name] = value
 
 
-    def to(self, device):
-        """
-        Move the model to the specified device (e.g., CPU or GPU).
-        """
-        for layer in self.layers.values():
-            if isinstance(layer, Model):
-                layer.to(device)
-            elif hasattr(layer, 'to'):
-                layer.to(device)
-        return self
-
     def parameters(self):
         params = []
         seen = set()  # Track seen objects to avoid duplicates
@@ -52,7 +40,9 @@ class Model:
         return params
 
     
+
     def trained_parameters(self):
+        #this just adds the running mean and var of batchnorm2d
         params = []
         seen = set()  # Track seen objects to avoid duplicates
         for layer in self.layers.values():
@@ -68,13 +58,13 @@ class Model:
 
     def test(self):
         Config.TEST = True
-    def forward(self, x, test=False):
+    def forward(self, x):
         """
         Users must override this method to define the forward pass.
         """
         raise NotImplementedError("Forward method must be implemented in subclasses")
 
-    def __call__(self, x, test=False):
+    def __call__(self, x):
         """
         ARGS: 
             x (ndarray): Input data (e.g., image: [B, C, H, W] or feature vector: [B, D])
@@ -103,15 +93,6 @@ class Model:
                     print(prefix + f"  Bias: {layer.bias.shape}")
         print(prefix + "=" * 50)
 
-
-    def view_graph(self, input_data, filename="model_graph", view=True):
-        """
-        Runs a forward pass using the provided input_data and visualizes the
-        computation graph of the output tensor.
-        """
-        output_tensor = self(Tensor(input_data,requires_grad=True))
-        # Assuming output_tensor is an instance of Tensor and has view_graph
-        output_tensor.view_graph(filename=filename,view=view)
 
     def load_weights_by_structure(self, state_dict, strict=True):
 
