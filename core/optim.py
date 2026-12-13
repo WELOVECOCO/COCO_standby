@@ -111,49 +111,41 @@ class momentum(Optimizer):
                 self.momentum[id(param)] = momentum_value
                 param.data -= momentum_value
 
-
 class nag(Optimizer):
     """
-    Nesterov Accelerated Gradient (NAG) optimizer.
+    Nesterov Accelerated Gradient (NAG), in the reparameterized form
+    used by PyTorch's SGD(nesterov=True).
+
+    param.data holds the look-ahead point phi = theta + mu*v, so the
+    gradient computed by backprop is already the look-ahead gradient.
+
+        m   <- beta1 * m + g
+        phi <- phi - lr * (g + beta1 * m)
     """
-    def __init__(self,params, learning_rate=0.001, beta1=0.9, beta2=0.999, EMA=False, clip_value=10):
-       super().__init__(params, learning_rate, beta1, beta2, EMA, clip_value)
-       self.momentum = defaultdict(lambda: None)
+    def __init__(self, params, learning_rate=0.001, beta1=0.9, beta2=0.999,
+                 EMA=False, clip_value=10):
+        super().__init__(params, learning_rate, beta1, beta2, EMA, clip_value)
+        self.momentum = defaultdict(lambda: None)
 
     def step(self):
-        """
-        Perform a momentum-based parameter update.
-
-        Args:
-            layer: Layer object with attributes:
-                - weights, bias: Parameters.
-                - grad_w, grad_b: Gradients.
-                - momentum_w, momentum_b: Previous momentum values.
-            **kwargs: Optional overrides for learning_rate, beta1, etc.
-        """
         for param in self.params:
+            key = id(param)
+            if self.momentum[key] is None:
+                self.momentum[key] = np.zeros_like(param.grad)
 
-            if self.momentum[id(param)] is None:
-                self.momentum[id(param)] = np.zeros_like(param.grad)
-
+            g = param.grad
             if self.clip_value:
-               param.grad = np.clip(param.grad, -self.clip_value, self.clip_value)
+                g = np.clip(g, -self.clip_value, self.clip_value)
 
             if self.EMA:
-                momentum_value = self.momentum[id(param)]
-                momentum_value = self.beta1 * momentum_value + (1 - self.beta1) * param.grad
-                self.momentum[id(param)] = momentum_value
-                param.data -= (self.learning_rate * momentum_value)
-            else:
-                momentum_value = self.momentum[id(param)]
-                momentum_value = self.beta1 * momentum_value + param.grad
-                self.momentum[id(param)] = momentum_value
-                param.data -= (momentum_value* self.learning_rate)
+                # EMA-style accumulator: gradient is scaled by (1 - beta1)
+                g = (1 - self.beta1) * g
 
-            # Lookahead step. TODO: Check this implementation for correctness
-            param.data -= self.beta1 * self.momentum[id(param)]
+            m = self.beta1 * self.momentum[key] + g
+            self.momentum[key] = m
 
-
+            # Nesterov update: current gradient + look-ahead momentum term
+            param.data -= self.learning_rate * (g + self.beta1 * m)
 
 class adam(Optimizer):
     """
